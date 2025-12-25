@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - FCJ Security AWS Blog</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+        .user-menu-btn {
+            background: none;
+            border: none;
+            color: #e2e8f0;
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.95rem;
+        }
+        .user-menu-btn:hover {
+            color: #6366f1;
+        }
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            min-width: 150px;
+            z-index: 1000;
+            margin-top: 5px;
+        }
+        .user-dropdown.show {
+            display: block;
+        }
+        .user-dropdown a,
+        .user-dropdown button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 15px;
+            color: #e2e8f0;
+            text-decoration: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 1px solid #334155;
+        }
+        .user-dropdown a:last-child,
+        .user-dropdown button:last-child {
+            border-bottom: none;
+        }
+        .user-dropdown a:hover,
+        .user-dropdown button:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+        }
+        .profile-label {
+            color: #6366f1 !important;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .profile-value {
+            color: #e2e8f0 !important;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        .form-label {
+            color: #cbd5e1 !important;
+            font-weight: 600;
+        }
+        .form-control, .form-select {
+            background-color: rgba(30, 41, 59, 0.8) !important;
+            border-color: rgba(99, 102, 241, 0.3) !important;
+            color: #e2e8f0 !important;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(30, 41, 59, 0.9) !important;
+            border-color: #6366f1 !important;
+            color: #e2e8f0 !important;
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+        .form-control::placeholder {
+            color: #64748b;
+        }
+        .card-title {
+            color: #e2e8f0 !important;
+        }
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+        .badge {
+            font-weight: 600;
+            padding: 0.5rem 0.75rem;
+        }
+        .nav-link {
+            color: #cbd5e1 !important;
+        }
+        .nav-link.active {
+            color: #6366f1 !important;
+            border-bottom: 2px solid #6366f1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-inner">
+            <!-- LEFT: Logo -->
+            <div class="header-left">
+                <a href="index.html" class="logo-link">
+                    <img src="hinhanh/Logo_FCJSEC.png" alt="FCJ Security Logo" class="logo-img">
+                </a>
+            </div>
+
+            <!-- CENTER: Navigation -->
+            <nav class="header-center">
+                <a class="nav-item" href="index.html">Home</a>
+                <a class="nav-item" href="#" data-bs-toggle="modal" data-bs-target="#contactModal">Contact</a>
+                <a class="nav-item" href="team.html">Team</a>
+            </nav>
+
+            <!-- RIGHT: Search + Auth -->
+            <div class="header-right">
+                <div class="header-search">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <input type="text" placeholder="Search articles..." />
+                </div>
+                <div id="userGreeting" style="display: none;" class="user-menu-container">
+                    <button class="user-menu-btn" id="userMenuBtn">Hi, <strong id="userName"></strong>!</button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="profile.html">Profile</a>
+                        <a href="profile.html?tab=upload">Upload</a>
+                        <button id="logoutBtn">Logout</button>
+                    </div>
+                </div>
+                <a href="signin.html" id="signinLink" class="btn-link">Sign In</a>
+                <a href="signup.html" id="signupLink" class="btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contact Modal -->
+    <div class="modal fade" id="contactModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-light">Contact Us</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="contactForm">
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label text-light">Full Name</label>
+                            <input type="text" class="form-control" id="contactName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactEmail" class="form-label text-light">Email Address</label>
+                            <input type="email" class="form-control" id="contactEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactSubject" class="form-label text-light">Subject</label>
+                            <input type="text" class="form-control" id="contactSubject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactMessage" class="form-label text-light">Message</label>
+                            <textarea class="form-control" id="contactMessage" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <main class="main-content" style="margin-top: 80px;">
+        <div class="container">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist" style="border-bottom: 1px solid rgba(99, 102, 241, 0.3);">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-content" type="button" role="tab">Profile Information</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-content" type="button" role="tab">Submit Content</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Profile Tab -->
+                <div class="tab-pane fade show active" id="profile-content" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-dark border-secondary">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4">Profile Information</h5>
+                                    <div class="mb-4">
+                                        <p class="profile-label mb-2">Full Name</p>
+                                        <p id="profileName" class="profile-value mb-0"></p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="profile-label mb-2">Email</p>
+                                        <p id="profileEmail" class="profile-value mb-0"></p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="profile-label mb-2">Company</p>
+                                        <p id="profileCompany" class="profile-value mb-0"></p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="profile-label mb-2">Interest</p>
+                                        <p id="profileInterest" class="profile-value mb-0"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Tab -->
+                <div class="tab-pane fade" id="upload-content" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card bg-dark border-secondary">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4">Submit Content</h5>
+                                    <form id="submitForm">
+                                        <div class="mb-3">
+                                            <label for="category" class="form-label">Category</label>
+                                            <select class="form-select" id="category" required>
+                                                <option value="">Select Category</option>
+                                                <option value="workshop">Workshop</option>
+                                                <option value="study">Study Blog</option>
+                                                <option value="news">News</option>
+                                                <option value="event">Event</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="title" class="form-label">Title</label>
+                                            <input type="text" class="form-control" id="title" placeholder="Enter title" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="content" class="form-label">Content</label>
+                                            <textarea class="form-control" id="content" rows="5" placeholder="Enter content" required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="link" class="form-label">Link (Optional)</label>
+                                            <input type="url" class="form-control" id="link" placeholder="https://example.com">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="document" class="form-label">Upload Document (Optional)</label>
+                                            <input type="file" class="form-control" id="document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
+                                            <small class="text-muted">Accepted: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, ZIP</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="image" class="form-label">Upload Image (Optional)</label>
+                                            <input type="file" class="form-control" id="image" accept=".jpg,.jpeg,.png,.gif,.webp">
+                                            <small class="text-muted">Accepted: JPG, JPEG, PNG, GIF, WEBP (Max 5MB)</small>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Submit for Review</button>
+                                        <div id="submitMessage" class="mt-3" style="display: none;"></div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="card bg-dark border-secondary mt-4">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Your Submissions</h5>
+                                    <div id="submissionsList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+
+        async function checkUserLogin() {
+            try {
+                const response = await fetch('http://localhost:3000/api/user');
+                const result = await response.json();
+                
+                if (result.success && result.user) {
+                    currentUser = result.user;
+                    document.getElementById('userName').textContent = result.user.fullname;
+                    document.getElementById('userGreeting').style.display = 'inline-block';
+                    document.getElementById('signinLink').style.display = 'none';
+                    document.getElementById('signupLink').style.display = 'none';
+                    loadProfile();
+                    loadSubmissions();
+                } else {
+                    window.location.href = '/signin.html';
+                }
+            } catch (error) {
+                console.error('Error checking login:', error);
+                window.location.href = '/signin.html';
+            }
+        }
+
+        function loadProfile() {
+            document.getElementById('profileName').textContent = currentUser.fullname;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profileCompany').textContent = currentUser.company || 'N/A';
+            document.getElementById('profileInterest').textContent = currentUser.interest || 'N/A';
+        }
+
+        async function loadSubmissions() {
+            try {
+                const response = await fetch('http://localhost:3000/api/user-submissions');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const list = document.getElementById('submissionsList');
+                    if (result.submissions.length === 0) {
+                        list.innerHTML = '<p class="text-muted">No submissions yet</p>';
+                        return;
+                    }
+
+                    list.innerHTML = result.submissions.map(sub => `
+                        <div class="mb-3 p-3 border border-secondary rounded">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1" style="color: #e2e8f0;">${sub.title}</h6>
+                                    <small class="text-muted">
+                                        ${sub.category} • ${new Date(sub.submittedAt).toLocaleDateString()}
+                                    </small>
+                                </div>
+                                <span class="badge ${sub.status === 'approved' ? 'bg-success' : sub.status === 'rejected' ? 'bg-danger' : 'bg-warning'}">
+                                    ${sub.status}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading submissions:', error);
+            }
+        }
+
+        document.getElementById('submitForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formDataObj = new FormData();
+            formDataObj.append('category', document.getElementById('category').value);
+            formDataObj.append('title', document.getElementById('title').value);
+            formDataObj.append('content', document.getElementById('content').value);
+            formDataObj.append('link', document.getElementById('link').value);
+            
+            const fileInput = document.getElementById('document');
+            if (fileInput.files.length > 0) {
+                formDataObj.append('document', fileInput.files[0]);
+            }
+
+            const imageInput = document.getElementById('image');
+            if (imageInput.files.length > 0) {
+                formDataObj.append('image', imageInput.files[0]);
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/submit', {
+                    method: 'POST',
+                    body: formDataObj
+                });
+
+                const result = await response.json();
+                const msgDiv = document.getElementById('submitMessage');
+                
+                if (result.success) {
+                    msgDiv.className = 'alert alert-success';
+                    msgDiv.textContent = 'Content submitted successfully! Waiting for admin approval.';
+                    document.getElementById('submitForm').reset();
+                    loadSubmissions();
+                } else {
+                    msgDiv.className = 'alert alert-danger';
+                    msgDiv.textContent = result.message;
+                }
+                msgDiv.style.display = 'block';
+            } catch (error) {
+                console.error('Submit error:', error);
+                const msgDiv = document.getElementById('submitMessage');
+                msgDiv.className = 'alert alert-danger';
+                msgDiv.textContent = 'Submission failed';
+                msgDiv.style.display = 'block';
+            }
+        });
+
+        document.getElementById('userMenuBtn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            await fetch('http://localhost:3000/api/logout', { method: 'POST' });
+            window.location.href = 'index.html';
+        });
+
+        document.addEventListener('click', function(e) {
+            const userGreeting = document.getElementById('userGreeting');
+            if (userGreeting && !userGreeting.contains(e.target)) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        document.querySelectorAll('.user-dropdown a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.getElementById('userDropdown').classList.remove('show');
+            });
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'upload') {
+            document.getElementById('profile-tab').classList.remove('active');
+            document.getElementById('upload-tab').classList.add('active');
+            document.getElementById('profile-content').classList.remove('show', 'active');
+            document.getElementById('upload-content').classList.add('show', 'active');
+        }
+
+        checkUserLogin();
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - FCJ Security AWS Blog</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            min-height: 100vh;
+            padding-top: 80px;
+            background: #0f172a;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .admin-header h1 {
+            color: #e2e8f0;
+            margin: 0;
+        }
+        .admin-table {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .admin-table table {
+            color: #e2e8f0;
+            margin: 0;
+        }
+        .admin-table thead {
+            background: rgba(99, 102, 241, 0.1);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .admin-table th {
+            color: #cbd5e1;
+            font-weight: 600;
+            padding: 1rem;
+        }
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        .admin-table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.05);
+        }
+        .btn-delete {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        .btn-approve {
+            background: #10b981;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+        }
+        .btn-approve:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        .btn-reject {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+        .btn-reject:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+        .nav-link {
+            color: #cbd5e1 !important;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            color: #6366f1 !important;
+            border-bottom: 2px solid #6366f1;
+            background: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <ul class="navbar-nav mb-2 mb-md-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">Home</a>
+                        </li>
+                    </ul>
+                    
+                    <div class="brand-logo">
+                        <a href="/">
+                            <img src="/hinhanh/Logo_FCJSEC.png" alt="FCJ Logo" class="logo-img-top">
+                            <h3 class="text-white mb-0">Admin Panel</h3>
+                        </a>
+                    </div>
+                    
+                    <div class="auth-btns d-flex gap-2 align-items-center">
+                        <span id="userGreeting" class="text-light me-3">Hi, <span id="userName"></span>!</span>
+                        <button id="logoutBtn" class="btn btn-outline-light btn-sm">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <div class="container">
+            <div class="admin-header">
+                <h1>Admin Panel</h1>
+            </div>
+
+            <div id="alertMessage"></div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist" style="border-bottom: 1px solid rgba(99, 102, 241, 0.3);">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-content" type="button" role="tab">Users</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="submissions-tab" data-bs-toggle="tab" data-bs-target="#submissions-content" type="button" role="tab">Content Submissions</button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Users Tab -->
+                <div class="tab-pane fade show active" id="users-content" role="tabpanel">
+                    <div class="admin-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Company</th>
+                                    <th>Interest</th>
+                                    <th>Registered</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="7" class="no-data">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Submissions Tab -->
+                <div class="tab-pane fade" id="submissions-content" role="tabpanel">
+                    <div class="admin-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Category</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Submitted</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTableBody">
+                                <tr>
+                                    <td colspan="6" class="no-data">Loading submissions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function checkAdmin() {
+            try {
+                const response = await fetch('http://localhost:5000/api/user');
+                const result = await response.json();
+                
+                if (!result.success || !result.user || !result.user.isAdmin) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                document.getElementById('userName').textContent = result.user.fullname;
+                loadUsers();
+                loadSubmissions();
+            } catch (err) {
+                console.error('Error checking admin:', err);
+                window.location.href = 'index.html';
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('http://localhost:5000/api/users');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayUsers(result.users);
+                } else {
+                    showAlert('Failed to load users', 'danger');
+                }
+            } catch (err) {
+                console.error('Error loading users:', err);
+                showAlert('Error loading users', 'danger');
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No users found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.fullname}</td>
+                    <td>${user.email}</td>
+                    <td>${user.company || '-'}</td>
+                    <td>${user.interest || '-'}</td>
+                    <td>${new Date(user.registeredAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadSubmissions() {
+            try {
+                const response = await fetch('http://localhost:5000/api/submissions');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displaySubmissions(result.submissions);
+                } else {
+                    showAlert('Failed to load submissions', 'danger');
+                }
+            } catch (err) {
+                console.error('Error loading submissions:', err);
+                showAlert('Error loading submissions', 'danger');
+            }
+        }
+
+        function displaySubmissions(submissions) {
+            const tbody = document.getElementById('submissionsTableBody');
+            
+            if (submissions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No submissions found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = submissions.map(sub => `
+                <tr>
+                    <td>${sub.fullname}</td>
+                    <td>${sub.category}</td>
+                    <td>${sub.title}</td>
+                    <td><span class="badge ${sub.status === 'approved' ? 'bg-success' : sub.status === 'rejected' ? 'bg-danger' : 'bg-warning'}">${sub.status}</span></td>
+                    <td>${new Date(sub.submittedAt).toLocaleDateString()}</td>
+                    <td>
+                        ${sub.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveSubmission(${sub.id})">Approve</button>
+                            <button class="btn-reject" onclick="rejectSubmission(${sub.id})">Reject</button>
+                        ` : `<span class="text-muted">-</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+            
+            try {
+                const response = await fetch(`http://localhost:5000/api/users/${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('User deleted successfully', 'success');
+                    loadUsers();
+                } else {
+                    showAlert('Failed to delete user', 'danger');
+                }
+            } catch (err) {
+                console.error('Error deleting user:', err);
+                showAlert('Error deleting user', 'danger');
+            }
+        }
+
+        async function approveSubmission(id) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/submissions/${id}/approve`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Submission approved', 'success');
+                    loadSubmissions();
+                } else {
+                    showAlert('Failed to approve submission', 'danger');
+                }
+            } catch (err) {
+                console.error('Error approving submission:', err);
+                showAlert('Error approving submission', 'danger');
+            }
+        }
+
+        async function rejectSubmission(id) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/submissions/${id}/reject`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Submission rejected', 'success');
+                    loadSubmissions();
+                } else {
+                    showAlert('Failed to reject submission', 'danger');
+                }
+            } catch (err) {
+                console.error('Error rejecting submission:', err);
+                showAlert('Error rejecting submission', 'danger');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            await fetch('http://localhost:5000/api/logout', { method: 'POST' });
+            window.location.href = 'index.html';
+        });
+
+        checkAdmin();
+    </script>
+</body>
+</html>
